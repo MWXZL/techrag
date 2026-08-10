@@ -79,6 +79,20 @@ Docker volume 持久化。修改 `.env` 后需执行 `docker compose up -d --for
 全部配置及模型名见 [.env.example](.env.example)。生产环境必须更换 JWT Secret 并
 携带 Bearer Token；开发环境未提供 Token 时使用固定管理员身份。
 
+## LangGraph Parallel Version
+
+主线之外提供一套**并排**的 LangGraph 实现（`backend/langchain_app/`），复用全部
+领域层（检索、LLM、ACL、Trace、DB），仅把编排切换为 LangGraph `StateGraph`：
+
+- `POST /api/v2/chat`：RAG 流程节点化为 改写 -> 检索 -> 证据预算 -> 生成 ->
+  引用校验 -> 一次性修复 -> 二次校验（`backend/langchain_app/rag/graph.py`）
+- `POST /api/v2/agent/troubleshoot`：排障 Agent 固定 DAG 节点化 search ->
+  section -> [compare] -> plan，条件边处理版本对比与无证据拒答
+  （`backend/langchain_app/agent/graph.py`）
+
+设计取舍：检索与 LLM 调用刻意保留自研领域层（ACL 贯穿、阶段 Trace、引用约束），
+LangGraph 只负责表达流程态；这与引入现成 RAG chain 相比，保留了可追溯性且便于
+在评测集上做 A/B 对比。LangGraph 未随应用主线强制依赖，缺失时 v2 路由自动降级。
 ## API Examples
 
 以下示例假定已创建知识库并将 ID 保存为 `$KB_ID`。
@@ -164,3 +178,4 @@ npm run test:e2e
 - 当前 Cross-Encoder 不适合 Orion 评测语料，生产默认应选 Hybrid。
 - 首次模型下载和 Reranker 冷启动会显著增加延迟。
 - 开发身份回退只允许用于本地环境；生产部署需接入真实用户和组管理。
+
