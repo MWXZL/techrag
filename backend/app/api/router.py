@@ -22,3 +22,11 @@ api_router.include_router(sessions_router)
 api_router.include_router(traces_router)
 api_router.include_router(agent_router)
 api_router.include_router(evaluations_router)
+
+# LangGraph 并排版本（/api/v2）。LangGraph 缺失时降级，仅注册主线 v1。
+try:
+    from backend.langchain_app.api import router as langchain_router
+
+    api_router.include_router(langchain_router)
+except ImportError:  # pragma: no cover - langgraph 未安装时的降级路径
+    pass
