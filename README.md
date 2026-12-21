@@ -162,8 +162,7 @@ npm run test:e2e
 
 文档全生命周期可使用 `scripts/verify_document_lifecycle.py` 对运行中的 API 验证。
 配置 LLM 后使用 `scripts/verify_llm_workflow.py` 验证引用生成、Trace 元数据和会话摘要。
-演示步骤见 [demo-script.md](docs/demo-script.md)，简历描述见
-[resume.md](docs/resume.md)。
+演示步骤见 [demo-script.md](docs/demo-script.md)。
 
 [查看约 2 分钟演示视频](docs/demo/techrag-demo.webm)
 
